@@ -58,7 +58,8 @@ onglets = st.tabs([
     "Portefeuille",
     "Comparaison",
     "Transactions",
-    "Blockchain"
+    "Blockchain",
+    "Trading quotidien"
 ])
 
 with onglets[0]:
@@ -149,3 +150,48 @@ with onglets[6]:
         )
     else:
         st.warning("Registre introuvable : lance python main.py")
+with onglets[7]:
+    st.subheader("Trading simulé au jour le jour (GitHub Actions)")
+    dossier_live = C.RESULTATS / "live"
+    f_journal, f_etat = dossier_live / "journal_live.csv", dossier_live / "etat_portefeuille.json"
+    if not (f_journal.exists() and f_etat.exists()):
+        st.info("Aucun résultat quotidien pour l'instant. Tape  git pull  dans le terminal "
+                "pour récupérer les résultats calculés chaque jour par GitHub.")
+    else:
+        import json
+        etat = json.loads(f_etat.read_text(encoding="utf-8"))
+        jl = pd.read_csv(f_journal, sep=";", parse_dates=["date"])
+        valeur = etat.get("valeur", jl["valeur_apres"].iloc[-1])
+        st.write(f"Démarré le {etat['date_debut']} avec {C.CAPITAL_INITIAL:,.0f} $ virtuels · "
+                 f"dernier jour traité : {etat['dernier_jour_traite']} · {len(jl)} jour(s) de bourse")
+
+        # Référence : 100 % investi dans JPM le jour du démarrage, sans rien faire ensuite
+        prix_jpm = pd.read_csv(C.FICHIER_DONNEES, sep=";", parse_dates=["datetime"]).set_index("datetime")["close"]
+        prix_debut = float(prix_jpm.loc[pd.Timestamp(etat["date_debut"])])
+        jl["Buy and Hold"] = (C.CAPITAL_INITIAL * prix_jpm.reindex(jl["date"]).values / prix_debut).round(2)
+        bh = float(jl["Buy and Hold"].iloc[-1])
+
+        d1, d2, d3, d4 = st.columns(4)
+        d1.metric("Valeur du portefeuille", f"{valeur:,.2f} $",
+                  f"{(valeur / C.CAPITAL_INITIAL - 1) * 100:+.2f} %")
+        d2.metric("Cash", f"{etat['cash']:,.2f} $")
+        d3.metric("Actions détenues", f"{etat['quantite']}")
+        d4.metric("Référence Buy and Hold", f"{bh:,.2f} $", f"{(bh / C.CAPITAL_INITIAL - 1) * 100:+.2f} %")
+
+        derniere = jl.iloc[-1]
+        st.markdown(f"**Dernière décision ({derniere['date'].date()}) : {derniere['action']}** "
+                    f"({int(derniere['quantite'])} actions à {derniere['prix']:.2f} $)  \n"
+                    f"{derniere['justification']}  \n*{derniere['controle_risque']}*")
+
+        st.line_chart(jl.set_index("date")[["valeur_apres", "Buy and Hold"]]
+                      .rename(columns={"valeur_apres": "Deep Learning + agents"}),
+                      y_label="Valeur ($)")
+        st.dataframe(jl[["date", "prevision_pct", "decision_strategique", "action", "quantite",
+                         "prix", "valeur_apres", "cash", "quantite_detenue", "justification",
+                         "controle_risque"]].iloc[::-1], width="stretch")
+
+        chaine_live = Blockchain.charger(dossier_live / "blockchain_live.json")
+        valide, message = chaine_live.est_valide()
+        (st.success if valide else st.error)(f"Blockchain du trading quotidien : {message}")
+        st.caption("Une décision par jour, prise après la clôture et exécutée au prix de clôture "
+                   "(même règle que le backtest). Simulation uniquement : aucun argent réel.")
