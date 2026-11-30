@@ -1,15 +1,21 @@
-# Trading simulé automatique (AUCUN argent réel).
-# Du mardi au samedi à 01:30 UTC = juste après la clôture de Wall Street du jour précédent
-# (lundi -> vendredi). Les jours fériés américains, rien ne change (pas de nouveau jour).
+# Trading simulé en temps réel (AUCUN argent réel) : une décision par jour,
+# prise PENDANT la séance de Wall Street (dans les 90 dernières minutes), au prix en temps réel.
+# GitHub lance le contrôle toutes les 30 minutes entre 18:17 et 20:47 UTC, du lundi au vendredi.
+# Le script décide lui-même s'il est l'heure (heure de New York, été comme hiver),
+# et ne décide qu'une seule fois par jour. Plusieurs passages = sécurité si GitHub est en retard.
 name: Trading simulé quotidien
 
 on:
   schedule:
-    - cron: "30 1 * * 2-6"
-  workflow_dispatch:        # bouton "Run workflow" pour lancer à la main
+    - cron: "17,47 18-20 * * 1-5"
+  workflow_dispatch:        # bouton "Run workflow" : décide tout de suite si la bourse est ouverte
 
 permissions:
-  contents: write           # pour enregistrer les nouveaux résultats dans le dépôt
+  contents: write
+
+concurrency:
+  group: trading
+  cancel-in-progress: false
 
 jobs:
   trading:
@@ -21,24 +27,41 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Est-ce l'heure de décider ?
+        id: horaire
+        env:
+          FORCER: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: |
+          pip install -q pandas numpy
+          python simulation/trading_quotidien.py --verifier
+
       - name: Installer les bibliothèques
+        if: steps.horaire.outputs.decider == 'oui'
         run: pip install pandas numpy scikit-learn joblib requests yfinance tensorflow-cpu
 
       - name: Clé Twelve Data (depuis les Secrets, jamais dans le code)
+        if: steps.horaire.outputs.decider == 'oui'
         run: echo "${{ secrets.TWELVEDATA_KEY }}" > cle_twelvedata.txt
 
-      - name: Télécharger le dernier jour de bourse
+      - name: Ajouter les derniers jours de bourse terminés
+        if: steps.horaire.outputs.decider == 'oui'
         run: python src/telecharger_jpm_journalier.py
 
-      - name: Décision des agents et exécution virtuelle
+      - name: Décision des agents au prix en temps réel
+        if: steps.horaire.outputs.decider == 'oui'
         env:
           TF_CPP_MIN_LOG_LEVEL: "3"
+          FORCER: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
         run: python simulation/trading_quotidien.py
 
       - name: Enregistrer les résultats dans le dépôt
+        if: steps.horaire.outputs.decider == 'oui'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/JPM_journalier_complet.csv results/live
-          git diff --cached --quiet || git commit -m "Trading simulé du $(date -u +%Y-%m-%d)"
-          git push
+          if ! git diff --cached --quiet; then
+            git commit -m "Trading simulé du $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi

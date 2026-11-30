@@ -151,7 +151,7 @@ with onglets[6]:
     else:
         st.warning("Registre introuvable : lance python main.py")
 with onglets[7]:
-    st.subheader("Trading simulé au jour le jour (GitHub Actions)")
+    st.subheader("Trading simulé en temps réel : une décision par jour, pendant la séance")
     dossier_live = C.RESULTATS / "live"
     f_journal, f_etat = dossier_live / "journal_live.csv", dossier_live / "etat_portefeuille.json"
     if not (f_journal.exists() and f_etat.exists()):
@@ -166,9 +166,7 @@ with onglets[7]:
                  f"dernier jour traité : {etat['dernier_jour_traite']} · {len(jl)} jour(s) de bourse")
 
         # Référence : 100 % investi dans JPM le jour du démarrage, sans rien faire ensuite
-        prix_jpm = pd.read_csv(C.FICHIER_DONNEES, sep=";", parse_dates=["datetime"]).set_index("datetime")["close"]
-        prix_debut = float(prix_jpm.loc[pd.Timestamp(etat["date_debut"])])
-        jl["Buy and Hold"] = (C.CAPITAL_INITIAL * prix_jpm.reindex(jl["date"]).values / prix_debut).round(2)
+        jl["Buy and Hold"] = (C.CAPITAL_INITIAL * jl["prix"] / jl["prix"].iloc[0]).round(2)
         bh = float(jl["Buy and Hold"].iloc[-1])
 
         d1, d2, d3, d4 = st.columns(4)
@@ -186,12 +184,14 @@ with onglets[7]:
         st.line_chart(jl.set_index("date")[["valeur_apres", "Buy and Hold"]]
                       .rename(columns={"valeur_apres": "Deep Learning + agents"}),
                       y_label="Valeur ($)")
-        st.dataframe(jl[["date", "prevision_pct", "decision_strategique", "action", "quantite",
+        if "heure_new_york" not in jl.columns:
+            jl["heure_new_york"] = ""
+        st.dataframe(jl[["date", "heure_new_york", "prevision_pct", "decision_strategique", "action", "quantite",
                          "prix", "valeur_apres", "cash", "quantite_detenue", "justification",
                          "controle_risque"]].iloc[::-1], width="stretch")
 
         chaine_live = Blockchain.charger(dossier_live / "blockchain_live.json")
         valide, message = chaine_live.est_valide()
         (st.success if valide else st.error)(f"Blockchain du trading quotidien : {message}")
-        st.caption("Une décision par jour, prise après la clôture et exécutée au prix de clôture "
-                   "(même règle que le backtest). Simulation uniquement : aucun argent réel.")
+        st.caption("Une décision par jour, prise pendant la séance de Wall Street (90 dernières minutes) "
+                   "et exécutée au prix en temps réel. Simulation uniquement : aucun argent réel.")
