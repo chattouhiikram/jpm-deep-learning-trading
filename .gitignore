@@ -2,3 +2,4 @@ cle_twelvedata.txt
 _pycache_/
 .pytest_cache/
 _pycache_/
+*.pyc
