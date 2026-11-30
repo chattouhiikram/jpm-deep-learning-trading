@@ -1,0 +1,39 @@
+{
+ "difficulte": 2,
+ "blocs": [
+  {
+   "index": 0,
+   "horodatage": "2026-11-30 16:45:23",
+   "donnees": {
+    "evenement": "GENESE",
+    "message": "Registre du système d'investissement simulé"
+   },
+   "hash_precedent": "0",
+   "nonce": 211,
+   "hash": "002789377f73a0a7b00d6c6372791767c59cf7f057699bb3ede35aece0cd325c"
+  },
+  {
+   "index": 1,
+   "horodatage": "2026-11-30 16:45:23",
+   "donnees": {
+    "date": "2026-11-27",
+    "agent": "agent_execution",
+    "prevision_pct": -0.49869,
+    "decision_strategique": "BUY",
+    "justification": "Prévision -0.499 % : pas de baisse forte prévue, on se réinvestit",
+    "controle_risque": "Achat autorisé : 29 actions (budget 9405.00 $)",
+    "action": "BUY",
+    "quantite": 29,
+    "prix": 322.96,
+    "frais": 9.3658,
+    "valeur_avant": 10000.0,
+    "valeur_apres": 9990.63,
+    "cash": 624.79,
+    "quantite_detenue": 29
+   },
+   "hash_precedent": "002789377f73a0a7b00d6c6372791767c59cf7f057699bb3ede35aece0cd325c",
+   "nonce": 166,
+   "hash": "001575a9b9de3b49076e2fea97f4a54c40993c073f475c356a252b293d648695"
+  }
+ ]
+}

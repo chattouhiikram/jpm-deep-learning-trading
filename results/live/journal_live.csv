@@ -1,0 +1,2 @@
+date;agent;prevision_pct;decision_strategique;justification;controle_risque;action;quantite;prix;frais;valeur_avant;valeur_apres;cash;quantite_detenue;bloc;hash
+2026-11-27;agent_execution;-0.49869;BUY;Prévision -0.499 % : pas de baisse forte prévue, on se réinvestit;Achat autorisé : 29 actions (budget 9405.00 $);BUY;29;322.96;9.3658;10000.0;9990.63;624.79;29;1;001575a9b9de3b49076e2fea97f4a54c40993c073f475c356a252b293d648695
