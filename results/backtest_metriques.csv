@@ -1,0 +1,4 @@
+Stratégie;Capital initial ($);Capital final ($);Profit net ($);Rendement total (%);Rendement annualisé (%);Maximum Drawdown (%);Ratio de Sharpe;Nombre de transactions;Taux de réussite (%);Frais totaux ($)
+Buy and Hold;10000.0;24282.05;14282.05;142.82;16.28;-38.98;0.768;2;100.0;33.2
+Moyennes mobiles 20/50;10000.0;14896.18;4896.18;48.96;7.01;-19.66;0.496;32;68.8;388.19
+Deep Learning + agents;10000.0;19826.38;9826.38;98.26;12.34;-38.81;0.64;56;57.1;688.41

@@ -1,0 +1,9 @@
+{
+  "cellule": "GRU",
+  "unites": 64,
+  "couches": 1,
+  "lr": 0.001,
+  "dropout": 0.2,
+  "batch": 64,
+  "epochs": 100
+}
