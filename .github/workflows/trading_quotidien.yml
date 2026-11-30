@@ -1,0 +1,44 @@
+# Trading simulé automatique (AUCUN argent réel).
+# Du mardi au samedi à 01:30 UTC = juste après la clôture de Wall Street du jour précédent
+# (lundi -> vendredi). Les jours fériés américains, rien ne change (pas de nouveau jour).
+name: Trading simulé quotidien
+
+on:
+  schedule:
+    - cron: "30 1 * * 2-6"
+  workflow_dispatch:        # bouton "Run workflow" pour lancer à la main
+
+permissions:
+  contents: write           # pour enregistrer les nouveaux résultats dans le dépôt
+
+jobs:
+  trading:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Installer les bibliothèques
+        run: pip install pandas numpy scikit-learn joblib requests yfinance tensorflow-cpu
+
+      - name: Clé Twelve Data (depuis les Secrets, jamais dans le code)
+        run: echo "${{ secrets.TWELVEDATA_KEY }}" > cle_twelvedata.txt
+
+      - name: Télécharger le dernier jour de bourse
+        run: python src/telecharger_jpm_journalier.py
+
+      - name: Décision des agents et exécution virtuelle
+        env:
+          TF_CPP_MIN_LOG_LEVEL: "3"
+        run: python simulation/trading_quotidien.py
+
+      - name: Enregistrer les résultats dans le dépôt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/JPM_journalier_complet.csv results/live
+          git diff --cached --quiet || git commit -m "Trading simulé du $(date -u +%Y-%m-%d)"
+          git push
