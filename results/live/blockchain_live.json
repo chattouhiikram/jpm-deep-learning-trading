@@ -34,6 +34,29 @@
    "hash_precedent": "002789377f73a0a7b00d6c6372791767c59cf7f057699bb3ede35aece0cd325c",
    "nonce": 166,
    "hash": "001575a9b9de3b49076e2fea97f4a54c40993c073f475c356a252b293d648695"
+  },
+  {
+   "index": 2,
+   "horodatage": "2026-12-01 20:45:33",
+   "donnees": {
+    "date": "2026-12-01",
+    "agent": "agent_execution",
+    "prevision_pct": -0.8443,
+    "decision_strategique": "SELL",
+    "justification": "Prévision -0.844 % sous la normale (-0.154 %) de plus de 0.449 ET tendance baissière : on sort / on reste dehors",
+    "controle_risque": "Vente autorisée : 29 actions",
+    "action": "SELL",
+    "quantite": 29,
+    "prix": 324.58,
+    "frais": 9.4128,
+    "valeur_avant": 10037.61,
+    "valeur_apres": 10028.2,
+    "cash": 10028.2,
+    "quantite_detenue": 0
+   },
+   "hash_precedent": "001575a9b9de3b49076e2fea97f4a54c40993c073f475c356a252b293d648695",
+   "nonce": 29,
+   "hash": "00a50b7def24ad7b7a91234bdbdd8d2d13f8ac81ab5ea7350a2dcf2563822e4b"
   }
  ]
 }

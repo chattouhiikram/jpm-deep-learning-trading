@@ -1,13 +1,15 @@
 {
  "date_debut": "2026-11-27",
- "dernier_jour_traite": "2026-11-27",
- "cash": 624.7944502899991,
- "quantite": 29,
- "prix_moyen_achat": 323.28294999,
- "frais_totaux": 9.365839710000001,
- "trades_fermes": [],
- "plus_haut": 10000.0,
+ "dernier_jour_traite": "2026-12-01",
+ "cash": 10028.20163029,
+ "quantite": 0,
+ "prix_moyen_achat": 0.0,
+ "frais_totaux": 18.77865971,
+ "trades_fermes": [
+  28.20163028999923
+ ],
+ "plus_haut": 10037.614450289999,
  "pause_restante": 0,
- "valeur": 9990.63,
- "dernier_prix": 322.95999
+ "valeur": 10028.2,
+ "dernier_prix": 324.58
 }
