@@ -1,6 +1,6 @@
 {
  "date_debut": "2026-11-27",
- "dernier_jour_traite": "2026-12-01",
+ "dernier_jour_traite": "2026-12-03",
  "cash": 10028.20163029,
  "quantite": 0,
  "prix_moyen_achat": 0.0,
@@ -11,5 +11,5 @@
  "plus_haut": 10037.614450289999,
  "pause_restante": 0,
  "valeur": 10028.2,
- "dernier_prix": 324.58
+ "dernier_prix": 321.84
 }
